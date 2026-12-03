@@ -1,0 +1,6 @@
+paseo-sidebar-hosts
+Copyright 2026 Solutian d.o.o.
+
+The row components in client/rows.tsx are adapted from
+plugin-examples/sidebar-views/client/rows.tsx in https://github.com/getpaseo/paseo
+Copyright (c) 2025-present Mohamed Boudra, licensed under the Apache License 2.0.
