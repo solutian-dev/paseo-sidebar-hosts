@@ -1,19 +1,34 @@
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
-import { GreetingScreen } from "./client/greeting";
+import { ScrollView, Text } from "react-native";
+import {
+  useHosts,
+  type PluginClientContext,
+  type PluginSidebarViewProps,
+} from "@getpaseo/plugin/client";
 
-function GreetingItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
+function HostsView(view: PluginSidebarViewProps) {
+  const hosts = useHosts();
   return (
-    <SidebarRow
-      icon="MessageCircle"
-      active={currentScreen?.screenId === "greeting"}
-      onPress={() => openScreen({ screenId: "greeting" })}
-    />
+    <ScrollView>
+      {hosts.map((host) => (
+        <Text
+          key={host.serverId}
+          style={{ color: view.theme.colors.foreground, fontSize: 12, padding: 12 }}
+        >
+          {host.label} ({host.status})
+        </Text>
+      ))}
+    </ScrollView>
   );
 }
 
 export default function contribute(client: PluginClientContext) {
-  client.addScreen({ id: "greeting", title: "Greeting", Component: GreetingScreen });
-  client.addSidebarHeaderItem({ id: "greeting", title: "Greeting", Component: GreetingItem });
-  return () => {};
+  const remove = client.addSidebarView({
+    id: "hosts",
+    title: "Hosts",
+    description: "Workspaces and agents grouped by host",
+    Component: HostsView,
+  });
+  return () => {
+    void remove();
+  };
 }
