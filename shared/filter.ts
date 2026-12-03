@@ -23,3 +23,18 @@ export function shouldShowWorkspace(args: {
   if (!args.filterActive) return true;
   return args.titleMatches || args.matchingAgents > 0;
 }
+
+/**
+ * A workspace with a single agent repeats itself: Paseo titles an agent after its opening
+ * prompt, and the workspace title is a summary of the same conversation. Show agent rows when
+ * there are several, or when a lone agent is the reason the workspace survived the filter.
+ */
+export function shouldShowAgents(args: {
+  agentCount: number;
+  filterActive: boolean;
+  titleMatches: boolean;
+}): boolean {
+  if (args.agentCount === 0) return false;
+  if (args.agentCount > 1) return true;
+  return args.filterActive && !args.titleMatches;
+}

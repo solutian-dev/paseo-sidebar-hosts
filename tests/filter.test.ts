@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesFilter, shouldShowWorkspace } from "../shared/filter";
+import { matchesFilter, shouldShowAgents, shouldShowWorkspace } from "../shared/filter";
 
 describe("matchesFilter", () => {
   it("matches everything when the query is blank", () => {
@@ -41,5 +41,27 @@ describe("shouldShowWorkspace", () => {
 
   it("hides a workspace with no match anywhere", () => {
     expect(shouldShowWorkspace({ filterActive: true, titleMatches: false, matchingAgents: 0 })).toBe(false);
+  });
+});
+
+describe("shouldShowAgents", () => {
+  it("shows nothing when the workspace has no agents", () => {
+    expect(shouldShowAgents({ agentCount: 0, filterActive: false, titleMatches: false })).toBe(false);
+  });
+
+  it("hides a lone agent, whose title only repeats the workspace", () => {
+    expect(shouldShowAgents({ agentCount: 1, filterActive: false, titleMatches: false })).toBe(false);
+  });
+
+  it("shows agents once there is more than one", () => {
+    expect(shouldShowAgents({ agentCount: 2, filterActive: false, titleMatches: false })).toBe(true);
+  });
+
+  it("shows a lone agent that is the reason the workspace survived the filter", () => {
+    expect(shouldShowAgents({ agentCount: 1, filterActive: true, titleMatches: false })).toBe(true);
+  });
+
+  it("still hides a lone agent when the workspace title is what matched", () => {
+    expect(shouldShowAgents({ agentCount: 1, filterActive: true, titleMatches: true })).toBe(false);
   });
 });

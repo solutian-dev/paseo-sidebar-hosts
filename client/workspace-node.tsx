@@ -5,7 +5,7 @@ import {
   type PluginSidebarViewProps,
   type WorkspaceRef,
 } from "@getpaseo/plugin/client";
-import { matchesFilter, shouldShowWorkspace } from "../shared/filter";
+import { matchesFilter, shouldShowAgents, shouldShowWorkspace } from "../shared/filter";
 import { AgentRow, WorkspaceRow } from "./rows";
 
 const indent = { paddingLeft: 12 } as const;
@@ -39,14 +39,21 @@ export function WorkspaceNode({
   if (!shouldShowWorkspace({ filterActive, titleMatches, matchingAgents: agents.length })) {
     return null;
   }
+  const showAgents = shouldShowAgents({
+    agentCount: agents.length,
+    filterActive,
+    titleMatches,
+  });
   return (
     <View>
       <WorkspaceRow reference={reference} view={view} />
-      <View style={indent}>
-        {agents.map((agent) => (
-          <AgentRow key={agent.key} reference={agent} view={view} />
-        ))}
-      </View>
+      {showAgents ? (
+        <View style={indent}>
+          {agents.map((agent) => (
+            <AgentRow key={agent.key} reference={agent} view={view} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
