@@ -104,6 +104,12 @@ agent matches. Filtering therefore lives in the node, not in the grouped workspa
 because that query cannot see agent titles. With a few dozen workspaces the extra mounts are
 cheap; if that changes, the fallback is a per host agents query plus an in memory index.
 
+One consequence: a host section cannot know how many of its rows survived the filter, so while
+filtering a host with no matches keeps its heading with nothing under it rather than disappearing.
+Lifting that decision to the section would need the nodes to report visibility upward, which is not
+worth the state plumbing for a cosmetic gain. The muted "No workspaces" line stays reserved for a
+host that genuinely has none.
+
 Host order: online hosts first, then the rest, each alphabetically by label. A sidebar view
 receives no "this is me" flag (`PluginHostProps.host` is given to sidebar items, not views),
 so self cannot be pinned to the top without guessing.
