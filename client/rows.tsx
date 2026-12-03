@@ -8,6 +8,7 @@ import {
   type WorkspaceRef,
 } from "@getpaseo/plugin/client";
 import { indicatorColor } from "../shared/indicator";
+import { formatLastActivity } from "../shared/time";
 
 const rowStyle = {
   minHeight: 28,
@@ -78,8 +79,11 @@ export function WorkspaceRow({
   );
   if (!workspace) return null;
   // Deliberately not indicatorLabel: Paseo puts the agent's last activity line in it, which
-  // makes a grouped sidebar unreadable.
-  const second = workspace.projectDisplayName;
+  // makes a grouped sidebar unreadable. lastPromptAt is also the sort key, so the time on the
+  // row explains the order of the list.
+  const second = [workspace.projectDisplayName, formatLastActivity(workspace.lastPromptAt, new Date())]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join(" · ");
   return (
     <Pressable
       accessibilityRole="button"
