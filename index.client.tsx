@@ -1,25 +1,5 @@
-import { ScrollView, Text } from "react-native";
-import {
-  useHosts,
-  type PluginClientContext,
-  type PluginSidebarViewProps,
-} from "@getpaseo/plugin/client";
-
-function HostsView(view: PluginSidebarViewProps) {
-  const hosts = useHosts();
-  return (
-    <ScrollView>
-      {hosts.map((host) => (
-        <Text
-          key={host.serverId}
-          style={{ color: view.theme.colors.foreground, fontSize: 12, padding: 12 }}
-        >
-          {host.label} ({host.status})
-        </Text>
-      ))}
-    </ScrollView>
-  );
-}
+import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { HostsView } from "./client/hosts-view";
 
 export default function contribute(client: PluginClientContext) {
   const remove = client.addSidebarView({
