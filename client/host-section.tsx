@@ -10,6 +10,7 @@ export function HostSection({
   serverId,
   workspaces,
   filter,
+  todayOnly,
   collapsed,
   onToggle,
   view,
@@ -19,15 +20,16 @@ export function HostSection({
   serverId: string;
   workspaces: readonly WorkspaceRef[];
   filter: string;
+  todayOnly: boolean;
   collapsed: boolean;
   onToggle: (serverId: string) => void;
   view: PluginSidebarViewProps;
 }) {
   const toggle = useCallback(() => onToggle(serverId), [onToggle, serverId]);
-  const filterActive = filter.trim().length > 0;
+  const narrowed = filter.trim().length > 0 || todayOnly;
   const parts: string[] = [];
   if (status !== "online") parts.push(status);
-  if (!filterActive) {
+  if (!narrowed) {
     parts.push(workspaces.length === 1 ? "1 workspace" : `${workspaces.length} workspaces`);
   }
   const empty = workspaces.length === 0;
@@ -63,6 +65,7 @@ export function HostSection({
                 key={workspace.key}
                 reference={workspace}
                 filter={filter}
+                todayOnly={todayOnly}
                 view={view}
               />
             ))

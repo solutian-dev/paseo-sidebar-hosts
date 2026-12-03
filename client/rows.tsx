@@ -1,7 +1,9 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useMutation } from "@tanstack/react-query";
 import {
   useAgent,
+  usePaseo,
   useWorkspace,
   type AgentRef,
   type PluginSidebarViewProps,
@@ -56,11 +58,34 @@ export function WorkspaceRow({
   reference: WorkspaceRef;
   view: PluginSidebarViewProps;
 }) {
+  const paseo = usePaseo();
   const workspace = useWorkspace(reference);
+  const [hoverRow, setHoverRow] = useState(false);
+  const [hoverAction, setHoverAction] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const archive = useMutation({
+    mutationFn: async () => {
+      await paseo.workspaces.ref(reference).archive();
+    },
+  });
   const open = useCallback(
     () => view.navigation.openWorkspace(reference),
     [view.navigation, reference],
   );
+  // Two deliberate presses, because the API has no way back from an archive.
+  const act = useCallback(() => {
+    if (confirming) {
+      archive.mutate();
+      return;
+    }
+    setConfirming(true);
+  }, [confirming, archive]);
+  const leaveAction = useCallback(() => {
+    setHoverAction(false);
+    setConfirming(false);
+  }, []);
+  const hold = useCallback(() => setHeld((value) => !value), []);
   const title = useMemo(
     () => ({ color: view.theme.colors.foreground, fontSize: 12, lineHeight: 16, flexShrink: 1 }),
     [view.theme],
@@ -72,7 +97,8 @@ export function WorkspaceRow({
   const selected = view.active.workspace?.key === reference.key;
   const container = useMemo(
     () => ({
-      ...rowStyle,
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
       backgroundColor: selected ? view.theme.colors.surface2 : undefined,
     }),
     [selected, view.theme],
@@ -84,25 +110,63 @@ export function WorkspaceRow({
   const second = [workspace.projectDisplayName, formatLastActivity(workspace.lastPromptAt, new Date())]
     .filter((part): part is string => typeof part === "string" && part.length > 0)
     .join(" · ");
+  const armed = confirming || archive.isError;
+  const revealed = hoverRow || hoverAction || held || armed || archive.isPending;
+  const label = archive.isError
+    ? "Failed"
+    : archive.isPending
+      ? "Archiving"
+      : confirming
+        ? "Sure?"
+        : "Archive";
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${workspace.title ?? workspace.name}`}
-      onPress={open}
-      style={container}
-    >
-      <View style={lineStyle}>
-        <StatusDot color={indicatorColor(workspace.indicator, view.theme.colors)} />
-        <Text numberOfLines={1} style={title}>
-          {workspace.title ?? workspace.name}
-        </Text>
-      </View>
-      {second.length > 0 ? (
-        <Text numberOfLines={1} style={detail}>
-          {second}
-        </Text>
+    <View style={container}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${workspace.title ?? workspace.name}`}
+        onPress={open}
+        onLongPress={hold}
+        onHoverIn={() => setHoverRow(true)}
+        onHoverOut={() => setHoverRow(false)}
+        style={{ ...rowStyle, flexShrink: 1, flexGrow: 1 }}
+      >
+        <View style={lineStyle}>
+          <StatusDot color={indicatorColor(workspace.indicator, view.theme.colors)} />
+          <Text numberOfLines={1} style={title}>
+            {workspace.title ?? workspace.name}
+          </Text>
+        </View>
+        {second.length > 0 ? (
+          <Text numberOfLines={1} style={detail}>
+            {second}
+          </Text>
+        ) : null}
+      </Pressable>
+      {revealed ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            confirming
+              ? `Confirm archiving ${workspace.title ?? workspace.name}`
+              : `Archive ${workspace.title ?? workspace.name}`
+          }
+          disabled={archive.isPending}
+          onPress={act}
+          onHoverIn={() => setHoverAction(true)}
+          onHoverOut={leaveAction}
+          style={{ paddingHorizontal: 10, paddingVertical: 6, flexShrink: 0 }}
+        >
+          <Text
+            style={{
+              color: armed ? view.theme.colors.statusDanger : view.theme.colors.foregroundMuted,
+              fontSize: 11,
+            }}
+          >
+            {label}
+          </Text>
+        </Pressable>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 

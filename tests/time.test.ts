@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLastActivity } from "../shared/time";
+import { formatLastActivity, isToday } from "../shared/time";
 
 const now = new Date("2026-12-03T10:46:00");
 
@@ -26,5 +26,27 @@ describe("formatLastActivity", () => {
 
   it("ignores a value that is not a date", () => {
     expect(formatLastActivity("not a date", now)).toBe(null);
+  });
+});
+
+describe("isToday", () => {
+  it("is false when the workspace was never prompted", () => {
+    expect(isToday(null, now)).toBe(false);
+  });
+
+  it("is true earlier the same day", () => {
+    expect(isToday("2026-12-03T00:01:00", now)).toBe(true);
+  });
+
+  it("is false just before midnight yesterday", () => {
+    expect(isToday("2026-12-02T23:59:00", now)).toBe(false);
+  });
+
+  it("is false on the same day of another year", () => {
+    expect(isToday("2025-12-03T10:46:00", now)).toBe(false);
+  });
+
+  it("is false for a value that is not a date", () => {
+    expect(isToday("not a date", now)).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ import {
   type WorkspaceRef,
 } from "@getpaseo/plugin/client";
 import { matchesFilter, shouldShowAgents, shouldShowWorkspace } from "../shared/filter";
+import { isToday } from "../shared/time";
 import { AgentRow, WorkspaceRow } from "./rows";
 
 const indent = { paddingLeft: 12 } as const;
@@ -13,10 +14,12 @@ const indent = { paddingLeft: 12 } as const;
 export function WorkspaceNode({
   reference,
   filter,
+  todayOnly,
   view,
 }: {
   reference: WorkspaceRef;
   filter: string;
+  todayOnly: boolean;
   view: PluginSidebarViewProps;
 }) {
   const workspace = useWorkspace(reference);
@@ -36,6 +39,7 @@ export function WorkspaceNode({
     orderBy: ["lastActivityAt", "desc"],
   });
   if (!workspace) return null;
+  if (todayOnly && !isToday(workspace.lastPromptAt, new Date())) return null;
   if (!shouldShowWorkspace({ filterActive, titleMatches, matchingAgents: agents.length })) {
     return null;
   }

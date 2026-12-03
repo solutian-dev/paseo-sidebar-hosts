@@ -16,3 +16,15 @@ export function formatLastActivity(iso: string | null, now: Date): string | null
   const sameDay = at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
   return sameDay ? clock : `${day} ${clock}`;
 }
+
+/** Same calendar day as `now`, in local time. */
+export function isToday(iso: string | null, now: Date): boolean {
+  if (iso === null) return false;
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return false;
+  return (
+    at.getFullYear() === now.getFullYear() &&
+    at.getMonth() === now.getMonth() &&
+    at.getDate() === now.getDate()
+  );
+}
