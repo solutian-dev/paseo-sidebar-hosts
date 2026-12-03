@@ -117,6 +117,10 @@ so self cannot be pinned to the top without guessing.
 Workspace order inside a section: pinned first, then most recent prompt, then name. Pinning
 stays visible even though the plugin offers no pin action.
 
+The workspace row shows the title over the project name only. `indicatorLabel` is left out: it
+carries the agent's last activity line, which is the one thing that made the grouped list
+unreadable in practice. Status survives as the dot.
+
 Rows are adapted from `plugin-examples/sidebar-views/client/rows.tsx` in `getpaseo/paseo`,
 Apache-2.0, recorded in `NOTICE`. Metrics follow the documented sidebar density: 28px minimum
 row height, 12px horizontal padding, 12pt primary label at 16pt line height, 11pt detail.

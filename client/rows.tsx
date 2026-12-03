@@ -77,9 +77,9 @@ export function WorkspaceRow({
     [selected, view.theme],
   );
   if (!workspace) return null;
-  const second = [workspace.projectDisplayName, workspace.indicatorLabel]
-    .filter((part): part is string => typeof part === "string" && part.length > 0)
-    .join(" · ");
+  // Deliberately not indicatorLabel: Paseo puts the agent's last activity line in it, which
+  // makes a grouped sidebar unreadable.
+  const second = workspace.projectDisplayName;
   return (
     <Pressable
       accessibilityRole="button"
